@@ -14,7 +14,12 @@ class ApiError implements Exception {
 class Api {
   final String base;
   String? token;
-  Api({this.base = 'https://api.agroradar.org'});
+  Api({
+    this.base = const String.fromEnvironment(
+      'API_URL',
+      defaultValue: 'https://api.agroradar.org',
+    ),
+  });
 
   Future<dynamic> call(
     String method,
@@ -27,9 +32,7 @@ class Api {
         uri.scheme == 'http' &&
         ['10.0.2.2', '127.0.0.1', 'localhost'].contains(uri.host);
     if (uri.scheme != 'https' && !localDebug) {
-      throw ApiError(
-        'A conexão requer HTTPS fora do teste local.',
-      );
+      throw ApiError('A conexão requer HTTPS fora do teste local.');
     }
     final client = http.Client();
     try {

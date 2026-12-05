@@ -36,6 +36,10 @@ class _SonarGraficoState extends State<SonarGrafico>
     vsync: this,
     duration: const Duration(seconds: 6),
   );
+  bool _forcarVarredura = false;
+
+  bool _movimentoReduzido(BuildContext context) =>
+      MediaQuery.disableAnimationsOf(context) && !_forcarVarredura;
 
   bool get _interativo =>
       widget.aoTocarOferta != null || widget.aoTocarGrupo != null;
@@ -43,8 +47,19 @@ class _SonarGraficoState extends State<SonarGrafico>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!_varredura.isAnimating) {
+    if (_movimentoReduzido(context)) {
+      _varredura.stop();
+    } else if (!_varredura.isAnimating) {
       _varredura.repeat();
+    }
+  }
+
+  void _alternarVarredura() {
+    setState(() => _forcarVarredura = !_forcarVarredura);
+    if (_forcarVarredura || !MediaQuery.disableAnimationsOf(context)) {
+      _varredura.repeat();
+    } else {
+      _varredura.stop();
     }
   }
 
@@ -91,6 +106,9 @@ class _SonarGraficoState extends State<SonarGrafico>
     width: double.infinity,
     child: LayoutBuilder(
       builder: (context, limites) {
+        final movimentoReduzidoSistema =
+            MediaQuery.disableAnimationsOf(context);
+        final movimentoReduzido = _movimentoReduzido(context);
         final tamanho = Size(
           limites.maxWidth,
           (limites.maxWidth * .84).clamp(188.0, 320.0),
@@ -134,6 +152,7 @@ class _SonarGraficoState extends State<SonarGrafico>
                           raio,
                           widget.cidades.map(projetar).toList(),
                           marcadores,
+                          movimentoReduzido,
                         ),
                       ),
                     ),
@@ -153,6 +172,29 @@ class _SonarGraficoState extends State<SonarGrafico>
                             child: const SizedBox.expand(),
                           ),
                         ),
+                    if (movimentoReduzidoSistema)
+                      Positioned(
+                        top: 4,
+                        right: 4,
+                        child: IconButton(
+                          tooltip: _forcarVarredura
+                              ? 'Desativar varredura animada'
+                              : 'Ativar varredura animada',
+                          visualDensity: VisualDensity.compact,
+                          style: IconButton.styleFrom(
+                            backgroundColor: Colors.white.withValues(
+                              alpha: .78,
+                            ),
+                            foregroundColor: sonarCidade,
+                          ),
+                          onPressed: _alternarVarredura,
+                          icon: Icon(
+                            _forcarVarredura
+                                ? Icons.pause_circle_outline
+                                : Icons.play_circle_outline,
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -171,13 +213,15 @@ class _SonarPainter extends CustomPainter {
     this.raio,
     this.cidades,
     this.marcadores,
-  ) : super(repaint: varredura);
+    this.movimentoReduzido,
+  ) : super(repaint: movimentoReduzido ? null : varredura);
 
   final Animation<double> varredura;
   final Offset centro;
   final double raio;
   final List<Offset> cidades;
   final Map<Offset, List<int>> marcadores;
+  final bool movimentoReduzido;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -234,32 +278,34 @@ class _SonarPainter extends CustomPainter {
       _texto(canvas, letra, posicao, bussola);
     }
 
-    final fase = varredura.value;
-    final angulo = fase * math.pi * 2 - math.pi / 2;
-    const abertura = .82;
-    final disco = Rect.fromCircle(center: Offset.zero, radius: raio);
-    canvas.save();
-    canvas.translate(centro.dx, centro.dy);
-    canvas.rotate(angulo - abertura);
-    canvas.drawArc(
-      disco,
-      0,
-      abertura,
-      true,
-      Paint()
-        ..shader = SweepGradient(
-          endAngle: abertura,
-          colors: [Colors.transparent, sonarCidade.withValues(alpha: .26)],
-        ).createShader(disco),
-    );
-    canvas.drawLine(
-      Offset.zero,
-      Offset(math.cos(abertura) * raio, math.sin(abertura) * raio),
-      Paint()
-        ..color = sonarCidade.withValues(alpha: .72)
-        ..strokeWidth = 1.4,
-    );
-    canvas.restore();
+    final fase = movimentoReduzido ? 0.0 : varredura.value;
+    if (!movimentoReduzido) {
+      final angulo = fase * math.pi * 2 - math.pi / 2;
+      const abertura = .82;
+      final disco = Rect.fromCircle(center: Offset.zero, radius: raio);
+      canvas.save();
+      canvas.translate(centro.dx, centro.dy);
+      canvas.rotate(angulo - abertura);
+      canvas.drawArc(
+        disco,
+        0,
+        abertura,
+        true,
+        Paint()
+          ..shader = SweepGradient(
+            endAngle: abertura,
+            colors: [Colors.transparent, sonarCidade.withValues(alpha: .26)],
+          ).createShader(disco),
+      );
+      canvas.drawLine(
+        Offset.zero,
+        Offset(math.cos(abertura) * raio, math.sin(abertura) * raio),
+        Paint()
+          ..color = sonarCidade.withValues(alpha: .72)
+          ..strokeWidth = 1.4,
+      );
+      canvas.restore();
+    }
 
     final sede = Paint()
       ..color = sonarCidade.withValues(alpha: .78)
@@ -315,5 +361,6 @@ class _SonarPainter extends CustomPainter {
       anterior.centro != centro ||
       anterior.raio != raio ||
       anterior.cidades != cidades ||
-      anterior.marcadores != marcadores;
+      anterior.marcadores != marcadores ||
+      anterior.movimentoReduzido != movimentoReduzido;
 }

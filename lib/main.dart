@@ -1431,11 +1431,7 @@ class _InicioState extends State<Inicio> {
     produto: campo(
       filtroProduto,
       'Produto (opcional)',
-      acao: IconButton(
-        tooltip: 'Buscar ofertas',
-        onPressed: busy ? null : buscarRadar,
-        icon: const Icon(Icons.search),
-      ),
+      icone: Icons.search,
       max: 120,
       ocultarContador: true,
       espacoInferior: 12,
@@ -1471,6 +1467,7 @@ class _InicioState extends State<Inicio> {
     ],
     aoUsarGps: usarGps,
     aoEscolherCidade: escolherCidade,
+    aoBuscar: buscarRadar,
     aoMudarRaio: (raio) => setState(() => raioSonarKm = raio),
     aoAlternarRadar: (radar) => setState(() => mostrarRadar = radar),
     aoAbrirOferta: abrirCotacao,

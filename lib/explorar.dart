@@ -20,6 +20,7 @@ class Explorar extends StatelessWidget {
     required this.cidades,
     required this.aoUsarGps,
     required this.aoEscolherCidade,
+    required this.aoBuscar,
     required this.aoMudarRaio,
     required this.aoAlternarRadar,
     required this.aoAbrirOferta,
@@ -32,7 +33,7 @@ class Explorar extends StatelessWidget {
   final int raioKm;
   final List<Map<String, dynamic>> ofertas;
   final List<Offset> cidades;
-  final VoidCallback aoUsarGps, aoEscolherCidade;
+  final VoidCallback aoUsarGps, aoEscolherCidade, aoBuscar;
   final ValueChanged<int> aoMudarRaio;
   final ValueChanged<bool> aoAlternarRadar;
   final ValueChanged<Map<String, dynamic>> aoAbrirOferta;
@@ -85,7 +86,7 @@ class Explorar extends StatelessWidget {
       ),
       (
         'Defina o alcance',
-        'O GPS ou a seleção de uma cidade inicia a busca. Para filtrar por produto, use a lupa. Ajuste o alcance de 5 a 50 km abaixo do radar.',
+        'Use o GPS ou escolha uma cidade, selecione o raio, informe um produto se quiser e toque em Buscar ofertas.',
       ),
       (
         'Abra uma oferta',
@@ -156,6 +157,8 @@ class Explorar extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
+        produto,
+        const SizedBox(height: 12),
         DecoratedBox(
           decoration: BoxDecoration(
             color: Colors.white,
@@ -187,6 +190,7 @@ class Explorar extends StatelessWidget {
                     ),
                   ],
                 ),
+                municipio,
                 Wrap(
                   alignment: WrapAlignment.spaceBetween,
                   spacing: 4,
@@ -212,14 +216,34 @@ class Explorar extends StatelessWidget {
                     ),
                   ],
                 ),
-                municipio,
               ],
             ),
           ),
         ),
         const SizedBox(height: 14),
-        produto,
-        const SizedBox(height: 10),
+        Text(
+          'Raio de busca',
+          style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+        ),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (final raio in [5, 10, 20, 50])
+              ChoiceChip(
+                label: Text('$raio km'),
+                selected: raioKm == raio,
+                showCheckmark: false,
+                onSelected: busy ? null : (_) => aoMudarRaio(raio),
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        FilledButton.icon(
+          onPressed: busy ? null : aoBuscar,
+          icon: const Icon(Icons.search),
+          label: const Text('Buscar ofertas'),
+        ),
+        const SizedBox(height: 22),
         Row(
           key: chaveResultados,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -290,25 +314,6 @@ class Explorar extends StatelessWidget {
               ],
             ),
           ),
-        const SizedBox(height: 14),
-        Row(
-          children: [
-            Expanded(child: Text('Raio de busca', style: text.titleSmall)),
-            Text('$raioKm km', style: text.titleSmall),
-          ],
-        ),
-        Semantics(
-          label: 'Raio de busca',
-          child: Slider(
-            value: raioKm.toDouble(),
-            min: 5,
-            max: 50,
-            divisions: 9,
-            semanticFormatterCallback: (valor) =>
-                '${valor.round()} quilômetros',
-            onChanged: busy ? null : (valor) => aoMudarRaio(valor.round()),
-          ),
-        ),
         if (!consultado || ofertas.isEmpty)
           _EstadoBusca(
             titulo: !consultado
