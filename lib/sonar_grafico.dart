@@ -29,6 +29,9 @@ const _ouro = Color(0xffddb561);
 const sonarCidade = Color(0xff145a4d);
 const sonarFundo = Color(0xffb9e4c5);
 const _fundo = Color(0xff102d26);
+const _radarFundo = Color(0xff08251f);
+const _radarBorda = Color(0xff39deae);
+const _radarCidade = Color(0xff8ad8ff);
 
 class _SonarGraficoState extends State<SonarGrafico>
     with SingleTickerProviderStateMixin {
@@ -182,10 +185,10 @@ class _SonarGraficoState extends State<SonarGrafico>
                               : 'Ativar varredura animada',
                           visualDensity: VisualDensity.compact,
                           style: IconButton.styleFrom(
-                            backgroundColor: Colors.white.withValues(
-                              alpha: .78,
+                            backgroundColor: _radarFundo.withValues(
+                              alpha: .88,
                             ),
-                            foregroundColor: sonarCidade,
+                            foregroundColor: _radarBorda,
                           ),
                           onPressed: _alternarVarredura,
                           icon: Icon(
@@ -231,7 +234,7 @@ class _SonarPainter extends CustomPainter {
       borda,
       Paint()
         ..shader = const RadialGradient(
-          colors: [Color(0xffe0f5df), sonarFundo, Color(0xffa1d5b0)],
+          colors: [Color(0xff104438), _radarFundo, Color(0xff041914)],
           stops: [0, .66, 1],
           radius: .76,
         ).createShader(area),
@@ -239,11 +242,11 @@ class _SonarPainter extends CustomPainter {
     canvas.drawRRect(
       borda.deflate(.5),
       Paint()
-        ..color = sonarCidade.withValues(alpha: .22)
+        ..color = _radarBorda.withValues(alpha: .42)
         ..style = PaintingStyle.stroke,
     );
     final grade = Paint()
-      ..color = sonarCidade.withValues(alpha: .28)
+      ..color = _radarBorda.withValues(alpha: .30)
       ..style = PaintingStyle.stroke;
     for (var anel = 1; anel <= 4; anel++) {
       canvas.drawCircle(centro, raio * anel / 4, grade);
@@ -274,7 +277,7 @@ class _SonarPainter extends CustomPainter {
       ('O', Offset(-ext, 0)),
     ]) {
       final posicao = centro + deslocamento;
-      canvas.drawCircle(posicao, 11, Paint()..color = sonarCidade);
+      canvas.drawCircle(posicao, 11, Paint()..color = const Color(0xff0c4b40));
       _texto(canvas, letra, posicao, bussola);
     }
 
@@ -294,21 +297,21 @@ class _SonarPainter extends CustomPainter {
         Paint()
           ..shader = SweepGradient(
             endAngle: abertura,
-            colors: [Colors.transparent, sonarCidade.withValues(alpha: .26)],
+            colors: [Colors.transparent, _radarBorda.withValues(alpha: .30)],
           ).createShader(disco),
       );
       canvas.drawLine(
         Offset.zero,
         Offset(math.cos(abertura) * raio, math.sin(abertura) * raio),
         Paint()
-          ..color = sonarCidade.withValues(alpha: .72)
+          ..color = _radarBorda.withValues(alpha: .88)
           ..strokeWidth = 1.4,
       );
       canvas.restore();
     }
 
     final sede = Paint()
-      ..color = sonarCidade.withValues(alpha: .78)
+      ..color = _radarCidade.withValues(alpha: .90)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.3;
     for (final cidade in cidades) {
@@ -318,7 +321,7 @@ class _SonarPainter extends CustomPainter {
       );
     }
     canvas.drawCircle(centro, 7, sede);
-    canvas.drawCircle(centro, 2.5, Paint()..color = sonarCidade);
+    canvas.drawCircle(centro, 2.5, Paint()..color = _radarBorda);
 
     final pulso = (1 + math.sin(fase * math.pi * 8)) / 2;
     final halo = Paint()..color = _ouro.withValues(alpha: .38 - pulso * .20);
