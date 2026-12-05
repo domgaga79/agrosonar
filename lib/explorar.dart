@@ -157,8 +157,6 @@ class Explorar extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        produto,
-        const SizedBox(height: 12),
         DecoratedBox(
           decoration: BoxDecoration(
             color: Colors.white,
@@ -220,6 +218,8 @@ class Explorar extends StatelessWidget {
             ),
           ),
         ),
+        const SizedBox(height: 12),
+        produto,
         const SizedBox(height: 14),
         FilledButton.icon(
           onPressed: busy ? null : aoBuscar,
