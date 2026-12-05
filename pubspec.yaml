@@ -1,0 +1,21 @@
+name: agrosonar_app
+description: Cliente Android de testes do AgroSonar.
+publish_to: none
+version: 0.5.3+12
+environment:
+  sdk: '>=3.10.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  geolocator: ^14.1.2
+  http: ^1.6.0
+  shared_preferences: ^2.5.5
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/agrosonar.png
+    - assets/municipios.tsv
+    - assets/municipios-LICENSE.txt
