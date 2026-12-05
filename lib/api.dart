@@ -26,13 +26,22 @@ class Api {
     String path, [
     Map<String, dynamic>? body,
   ]) async {
-    final uri = Uri.parse('$base$path');
+    var uri = Uri.parse('$base$path');
     final localDebug =
         kDebugMode &&
         uri.scheme == 'http' &&
         ['10.0.2.2', '127.0.0.1', 'localhost'].contains(uri.host);
     if (uri.scheme != 'https' && !localDebug) {
-      throw ApiError('A conexão requer HTTPS fora do teste local.');
+      // Se o site está em HTTPS, atualiza a URL HTTP da API oficial para HTTPS.
+      // Isso evita bloquear a chamada antes de chegar ao servidor quando API_URL
+      // foi compilada com http por engano.
+      final paginaSegura = kIsWeb && Uri.base.scheme == 'https';
+      final apiOficial = uri.host == 'api.agroradar.org';
+      if (paginaSegura && apiOficial && uri.scheme == 'http') {
+        uri = uri.replace(scheme: 'https');
+      } else {
+        throw ApiError('A conexão requer HTTPS fora do teste local.');
+      }
     }
     final client = http.Client();
     try {
