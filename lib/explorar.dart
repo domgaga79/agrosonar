@@ -221,23 +221,6 @@ class Explorar extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 14),
-        Text(
-          'Raio de busca',
-          style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-        ),
-        Wrap(
-          spacing: 8,
-          children: [
-            for (final raio in [5, 10, 20, 50])
-              ChoiceChip(
-                label: Text('$raio km'),
-                selected: raioKm == raio,
-                showCheckmark: false,
-                onSelected: busy ? null : (_) => aoMudarRaio(raio),
-              ),
-          ],
-        ),
-        const SizedBox(height: 8),
         FilledButton.icon(
           onPressed: busy ? null : aoBuscar,
           icon: const Icon(Icons.search),
@@ -269,7 +252,7 @@ class Explorar extends StatelessWidget {
           Container(
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 14),
             decoration: BoxDecoration(
-              color: sonarFundo,
+              color: const Color(0xff061b17),
               borderRadius: BorderRadius.circular(22),
             ),
             child: Column(
@@ -307,13 +290,32 @@ class Explorar extends StatelessWidget {
                     _Legenda(
                       label: 'Sede municipal',
                       icon: Icons.square_outlined,
-                      cor: Color(0xff145a4d),
+                      cor: Color(0xff8ad8ff),
                     ),
                   ],
                 ),
               ],
             ),
           ),
+        const SizedBox(height: 14),
+        Row(
+          children: [
+            Expanded(child: Text('Raio de busca', style: text.titleSmall)),
+            Text('$raioKm km', style: text.titleSmall),
+          ],
+        ),
+        Semantics(
+          label: 'Raio de busca',
+          child: Slider(
+            value: raioKm.toDouble(),
+            min: 5,
+            max: 50,
+            divisions: 9,
+            semanticFormatterCallback: (valor) =>
+                '${valor.round()} quilômetros',
+            onChanged: busy ? null : (valor) => aoMudarRaio(valor.round()),
+          ),
+        ),
         if (!consultado || ofertas.isEmpty)
           _EstadoBusca(
             titulo: !consultado
@@ -368,7 +370,10 @@ class _Legenda extends StatelessWidget {
     children: [
       Icon(icon, size: 12, color: cor),
       const SizedBox(width: 6),
-      Text(label, style: const TextStyle(color: agroInk, fontSize: 12)),
+      Text(
+        label,
+        style: const TextStyle(color: Color(0xffe5f5ee), fontSize: 12),
+      ),
     ],
   );
 }
