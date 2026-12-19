@@ -48,7 +48,8 @@ with sync_playwright() as p:
     page.goto(base, wait_until="load")
     # Flutter exposes semantics only after activation.
     page.locator("flt-semantics-placeholder").wait_for(state="attached",timeout=60000)
-    page.locator("flt-semantics-placeholder").click(force=True)
+    # The accessibility placeholder is intentionally outside the viewport on Flutter Web.
+    page.locator("flt-semantics-placeholder").dispatch_event("click")
     def wait(label):
         loc=page.get_by_text(label,exact=False).first
         loc.wait_for(timeout=30000)
@@ -56,7 +57,7 @@ with sync_playwright() as p:
     def click(label):
         loc=page.get_by_role("button",name=label,exact=True)
         if loc.count()==0: loc=page.get_by_text(label,exact=True).first
-        loc.click(timeout=20000)
+        loc.first.click(timeout=20000)
         page.wait_for_timeout(700)
     def shot(name):
         page.wait_for_timeout(600)
