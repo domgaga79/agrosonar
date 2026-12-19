@@ -3,7 +3,7 @@ import base64
 import os
 from pathlib import Path
 from urllib.parse import urlsplit
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeout
 
 assert os.getenv("GITHUB_ACTIONS") == "true"
 base="http://127.0.0.1:8932"
@@ -51,15 +51,21 @@ with sync_playwright() as p:
     # The accessibility placeholder is intentionally outside the viewport on Flutter Web.
     page.locator("flt-semantics-placeholder").dispatch_event("click")
     def wait(label):
-        loc=page.get_by_text(label,exact=False).first
+        loc=page.get_by_text(label,exact=False).or_(page.get_by_label(label,exact=False)).first
         loc.wait_for(timeout=30000)
         return loc
     def click(label):
         loc=page.get_by_role("button",name=label,exact=True)
-        if loc.count()==0: loc=page.get_by_text(label,exact=True).first
+        if loc.count()==0:
+            loc=page.get_by_role("radio",name=label,exact=True).or_(page.get_by_role("checkbox",name=label,exact=True)).or_(page.get_by_role("tab",name=label,exact=True))
+        if loc.count()==0:
+            loc=page.get_by_text(label,exact=True).first
+            action=loc.locator("xpath=ancestor-or-self::flt-semantics[@flt-tappable][1]")
+            if action.count(): loc=action
         loc.first.wait_for(state="attached",timeout=20000)
         # Activate the Flutter semantics node directly: overlapping canvas semantics
         # layers can intercept physical pointer hit-testing in headless Chromium.
+        print("SEMANTIC_ACTION", label, loc.first.evaluate("(e) => e.outerHTML.slice(0,300)"), flush=True)
         loc.first.dispatch_event("click", {"detail": 0, "bubbles": True}, timeout=20000)
         page.wait_for_timeout(700)
     def shot(name):
@@ -70,6 +76,12 @@ with sync_playwright() as p:
     wait("ofertas em até")
     shot("sonar")
     click("Lista")
+    try:
+        page.get_by_role("button",name="Ver oferta",exact=True).first.wait_for(state="attached",timeout=8000)
+    except PlaywrightTimeout:
+        # A physical click is a fallback for segmented controls without a semantic action.
+        page.get_by_text("Lista",exact=True).first.click(force=True,timeout=10000)
+        page.get_by_role("button",name="Ver oferta",exact=True).first.wait_for(state="attached",timeout=20000)
     wait("Banana")
     shot("ofertas")
     click("Ver oferta")
