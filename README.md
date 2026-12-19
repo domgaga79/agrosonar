@@ -1,12 +1,31 @@
 # AgroSonar
 
-Aplicativo Flutter para Android e Web, versão **0.5.6 (código 13)**. O site público é publicado em `https://agrosonar.site` e consome a API em `https://api.agroradar.org`.
+Aplicativo Flutter para Android e Web, versão **0.5.6 (código 14)**. O site público é publicado em `https://agrosonar.site` e consome a API em `https://api.agroradar.org`.
 
-Aplicativo Flutter para descobrir ofertas agrícolas por cidade, localização e raio, e cotar entrega ou retirada.
+O aplicativo permite descobrir ofertas agrícolas por cidade, localização e raio de busca, e cotar entrega ou retirada.
+
+## Tecnologias e componentes
+
+- Flutter e Dart (Android e Web).
+- Geolocator para localização; HTTP para integração REST; Shared Preferences para persistência local.
+- Dados de municípios incluídos nos assets, com licença própria.
+- API AgroSonar hospedada separadamente; este repositório documenta o cliente Flutter.
+
+## Executar ou compilar para Web
+
+Na raiz do projeto, após configurar o Flutter:
+
+```bash
+flutter pub get
+flutter run -d chrome --dart-define=API_URL=https://api.agroradar.org
+flutter build web --release --dart-define=API_URL=https://api.agroradar.org
+```
+
+A saída da compilação Web fica em `build/web/`. Revise a configuração de hospedagem e a comunicação com a API em ambiente de teste antes de publicar.
 
 ## Gerar o APK no Windows
 
-Instale o Flutter, JDK 21 e Android SDK 36. Depois de extrair o ZIP, abra o PowerShell na pasta que contém o `pubspec.yaml`.
+Instale o Flutter, JDK 21 e Android SDK 36. Abra o PowerShell na pasta que contém o `pubspec.yaml`.
 
 ```powershell
 flutter doctor -v
@@ -36,3 +55,7 @@ Remove-Item Env:ORG_GRADLE_PROJECT_playRelease
 ```
 
 O AAB fica em `build/app/outputs/bundle/release/app-release.aab`.
+
+## Portfólio
+
+[Aplicação Web](https://agrosonar.site) · [Catálogo Bacuri Digital](https://github.com/domgaga79/bacuri-sistemas)
