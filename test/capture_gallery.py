@@ -41,7 +41,13 @@ with sync_playwright() as p:
             if data is None:
                 unexpected.append(u.path); r.fulfill(status=404,headers=headers); return
             r.fulfill(json=data,headers=headers)
+        elif (u.hostname == "fonts.gstatic.com" and u.path.startswith("/s/") and r.request.method == "GET"):
+            # Flutter CanvasKit fetches default Roboto/fallback font assets from this CDN.
+            # Allow only public font files; the synthetic API remains isolated.
+            print("FONT_ASSET", u.hostname + u.path, flush=True)
+            r.continue_()
         else:
+            print("BLOCKED_RESOURCE", u.hostname, u.path, flush=True)
             r.abort()
     ctx.route("**/*", route)
     page=ctx.new_page()
