@@ -182,7 +182,7 @@ void main() {
       campo('Município de origem / UF'),
       'Bom Jesus da Lapa/BA',
     );
-    await tocar(tester, find.byTooltip('Buscar ofertas'));
+    await tocar(tester, find.text('Buscar ofertas'));
     expect(find.textContaining('Nenhuma oferta em até 20 km'), findsOneWidget);
     final controle = find.byType(Slider);
     await tester.ensureVisible(controle);

@@ -26,7 +26,11 @@ void main() {
     });
     final api = ApiSessaoTeste();
     await tester.pumpWidget(AgroSonarApp(api: api));
-    await tester.pumpAndSettle();
+    // The radar can animate continuously after restoring the session.
+    // Advance a bounded number of frames instead of waiting for all animations.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump(const Duration(milliseconds: 350));
     expect(api.chamadas, ['GET /api/v1/auth/me', 'GET /api/v1/organizacoes']);
     expect(find.text('Entrar'), findsNothing);
     expect(find.text('Explorar'), findsWidgets);
