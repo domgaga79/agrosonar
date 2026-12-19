@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:agrosonar_app/api.dart';
 import 'package:agrosonar_app/main.dart';
 
@@ -27,7 +28,9 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const AgroSonarApp());
+    await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     final password = tester.widgetList<TextField>(find.byType(TextField)).last;
     expect(password.obscureText, isTrue);

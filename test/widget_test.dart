@@ -1,30 +1,44 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:agrosonar_app/api.dart';
 import 'package:agrosonar_app/main.dart';
 
+class ApiSessaoTeste extends Api {
+  final chamadas = <String>[];
+
+  @override
+  Future<dynamic> call(String method, String path, [Map<String, dynamic>? body]) async {
+    chamadas.add('$method $path');
+    expect(token, 'sessao-ficticia');
+    if (method == 'GET' && path == '/api/v1/auth/me') {
+      return {'nome': 'Comprador fictício'};
+    }
+    if (method == 'GET' && path == '/api/v1/organizacoes') return [];
+    throw StateError('Requisição inesperada: $method $path');
+  }
+}
+
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('Restaura sessão salva sem solicitar login novamente', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'agrosonar.access_token': 'sessao-ficticia',
+    });
+    final api = ApiSessaoTeste();
+    await tester.pumpWidget(AgroSonarApp(api: api));
+    await tester.pumpAndSettle();
+    expect(api.chamadas, ['GET /api/v1/auth/me', 'GET /api/v1/organizacoes']);
+    expect(find.text('Entrar'), findsNothing);
+    expect(find.text('Explorar'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  testWidgets('Sem sessão armazenada, mostra o formulário de login', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(const AgroSonarApp());
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsNWidgets(2));
+    expect(find.text('Entrar'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

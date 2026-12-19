@@ -4,6 +4,7 @@ import 'package:agrosonar_app/sonar_grafico.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiSonarTeste extends Api {
   final consultasPedidos = <String>[];
@@ -90,7 +91,9 @@ Future<void> entrar(
       'Serra do Ramalho/BA\t-13.55\t-43.62',
     );
   });
+  SharedPreferences.setMockInitialValues({});
   await tester.pumpWidget(AgroSonarApp(api: api));
+  await tester.pumpAndSettle();
 
   await tester.enterText(campo('E-mail'), 'teste@example.invalid');
   await tester.enterText(campo('Senha'), 'senha-de-teste');
