@@ -1,5 +1,8 @@
 # AgroSonar
 
+[![CI](https://github.com/domgaga79/agrosonar/actions/workflows/ci.yml/badge.svg)](https://github.com/domgaga79/agrosonar/actions/workflows/ci.yml)
+
+
 Aplicativo Flutter para Android e Web, versão **0.5.6 (código 14)**. O site público é publicado em `https://agrosonar.site` e consome a API em `https://api.agroradar.org`.
 
 O aplicativo permite descobrir ofertas agrícolas por cidade, localização e raio de busca, e cotar entrega ou retirada.
@@ -59,3 +62,7 @@ O AAB fica em `build/app/outputs/bundle/release/app-release.aab`.
 ## Portfólio
 
 [Aplicação Web](https://agrosonar.site) · [Catálogo Bacuri Digital](https://github.com/domgaga79/bacuri-sistemas)
+
+## Integração contínua
+
+O CI usa Flutter 3.44.0 (mínimo indicado pelo lock atual), executa os testes Dart/Flutter, compila o cliente Web com uma URL de API fictícia e roda análise estática. Não executa o teste Python que consulta a API real, não gera APK assinado e não publica o build. Consulte [GitHub Actions](https://github.com/domgaga79/agrosonar/actions/workflows/ci.yml) para acompanhar os resultados.
