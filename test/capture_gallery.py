@@ -57,7 +57,10 @@ with sync_playwright() as p:
     def click(label):
         loc=page.get_by_role("button",name=label,exact=True)
         if loc.count()==0: loc=page.get_by_text(label,exact=True).first
-        loc.first.click(timeout=20000)
+        loc.first.wait_for(state="attached",timeout=20000)
+        # Activate the Flutter semantics node directly: overlapping canvas semantics
+        # layers can intercept physical pointer hit-testing in headless Chromium.
+        loc.first.dispatch_event("click", {"detail": 0, "bubbles": True}, timeout=20000)
         page.wait_for_timeout(700)
     def shot(name):
         page.wait_for_timeout(600)
