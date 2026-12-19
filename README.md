@@ -1,5 +1,7 @@
 # AgroSonar
 
+[Arquitetura e ambiente de homologação](docs/ARQUITETURA.md)
+
 [![CI](https://github.com/domgaga79/agrosonar/actions/workflows/ci.yml/badge.svg)](https://github.com/domgaga79/agrosonar/actions/workflows/ci.yml)
 
 
