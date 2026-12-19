@@ -9,6 +9,26 @@ Aplicativo Flutter para Android e Web, versão **0.5.6 (código 14)**. O site p�
 
 O aplicativo permite descobrir ofertas agrícolas por cidade, localização e raio de busca, e cotar entrega ou retirada.
 
+## Telas do aplicativo
+
+Capturas reais do build Flutter Web em homologação, com localização simulada e ofertas de uma API fictícia. Nenhum pedido real foi criado. As imagens documentam a interface, não o estado do serviço em produção.
+
+### Radar de ofertas agrícolas
+
+![Radar de ofertas agrícolas](docs/screenshots/sonar.jpg)
+
+### Lista de ofertas por proximidade
+
+![Lista de ofertas por proximidade](docs/screenshots/ofertas.jpg)
+
+### Detalhes da oferta
+
+![Detalhes da oferta](docs/screenshots/detalhe.jpg)
+
+### Formulário de cotação para entrega ou retirada
+
+![Formulário de cotação para entrega ou retirada](docs/screenshots/cotacao.jpg)
+
 ## Tecnologias e componentes
 
 - Flutter e Dart (Android e Web).
