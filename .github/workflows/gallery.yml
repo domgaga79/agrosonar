@@ -1,0 +1,37 @@
+name: Galeria - homologação
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  gallery:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[galeria-agrosonar]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.0'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter build web --release --no-web-resources-cdn --dart-define=API_URL=https://api.example.invalid
+      - run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8932 --bind 127.0.0.1 --directory build/web &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8932/ >/dev/null && break; sleep 1; done
+          python3 test/capture_gallery.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: galeria-agrosonar
+          path: gallery-output/*.jpg
+          if-no-files-found: error
