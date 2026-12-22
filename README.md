@@ -88,3 +88,26 @@ O AAB fica em `build/app/outputs/bundle/release/app-release.aab`.
 ## Integração contínua
 
 O CI usa Flutter 3.44.0 (mínimo indicado pelo lock atual), executa os testes Dart/Flutter, compila o cliente Web com uma URL de API fictícia e roda análise estática. Não executa o teste Python que consulta a API real, não gera APK assinado e não publica o build. Consulte [GitHub Actions](https://github.com/domgaga79/agrosonar/actions/workflows/ci.yml) para acompanhar os resultados.
+
+
+<!-- BACURI-COPYRIGHT-BEGIN -->
+
+## Direitos autorais e licenciamento
+
+**Copyright (c) 2026 Bacuri Digital - Iuri Abreu Garcia.**
+
+Todos os direitos reservados sobre o codigo
+proprietario de titularidade de seus autores.
+
+O uso comercial do codigo proprietario depende
+de autorizacao expressa ou licenciamento.
+
+Consulte [Direitos autorais](COPYRIGHT.md).
+
+Licencas de terceiros e direitos anteriormente
+concedidos permanecem respeitados.
+
+**Contratacao e demonstracoes:**
+https://bacuridigital.com
+
+<!-- BACURI-COPYRIGHT-END -->
