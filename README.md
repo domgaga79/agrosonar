@@ -83,7 +83,7 @@ O AAB fica em `build/app/outputs/bundle/release/app-release.aab`.
 
 ## Portfólio
 
-[Aplicação Web](https://agrosonar.site) · [Catálogo Bacuri Digital](https://github.com/domgaga79/bacuri-sistemas)
+[Apresentação interativa](https://agrosonar.bacuridigital.com/) · [Aplicação Web](https://agrosonar.site) · [Catálogo Bacuri Digital](https://github.com/domgaga79/bacuri-sistemas)
 
 ## Integração contínua
 
